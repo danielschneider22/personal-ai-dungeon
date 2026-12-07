@@ -22,7 +22,7 @@ export const updateSummarizeList = async (
   adventureId: string,
   userId: string,
   summaryList: string[] = [],
-  summary: string
+  summary: string,
 ): Promise<boolean> => {
   try {
     const adventureRef = doc(db, "users", userId, "adventures", adventureId); // Use existing document ID
@@ -31,7 +31,7 @@ export const updateSummarizeList = async (
       {
         summaryList: [...summaryList, summary],
       },
-      { merge: true }
+      { merge: true },
     ); // Merge updates with existing fields
     return true;
   } catch (error) {
@@ -43,7 +43,7 @@ export const updateSummarizeList = async (
 export const saveAdventureCall = async (
   adventureId: string,
   userId: string,
-  adventure: Adventure
+  adventure: Adventure,
 ): Promise<void> => {
   try {
     const adventureRef = doc(db, "users", userId, "adventures", adventureId); // Use existing document ID
@@ -58,7 +58,7 @@ export const saveAdventureCall = async (
         characters: adventure.characters || [],
         summarizePrompt: adventure.summarizePrompt,
       },
-      { merge: true }
+      { merge: true },
     ); // Merge updates with existing fields
   } catch (error) {
     console.error("Error saving conversation:", error);
@@ -71,11 +71,11 @@ export const saveAdventure = debounce(saveAdventureCall, 1000); // 1000ms delay
 
 export const createAdventure = async (
   userId: string,
-  adventure: Adventure
+  adventure: Adventure,
 ): Promise<string> => {
   try {
     const adventureRef = doc(
-      collection(doc(db, "users", userId), "adventures")
+      collection(doc(db, "users", userId), "adventures"),
     ); // Generate a new ID
     await setDoc(adventureRef, {
       title: adventure.title,
@@ -106,12 +106,12 @@ async function deleteAdventureImages(userId: string, adventureId: string) {
 
       // Delete all files in the current folder
       const deleteFilePromises = listResult.items.map((itemRef) =>
-        deleteObject(itemRef)
+        deleteObject(itemRef),
       );
 
       // Recursively delete all subfolders
       const deleteFolderPromises = listResult.prefixes.map((subFolderRef) =>
-        deleteFolderRecursive(subFolderRef)
+        deleteFolderRecursive(subFolderRef),
       );
 
       // Wait for all deletions to complete
@@ -126,7 +126,7 @@ async function deleteAdventureImages(userId: string, adventureId: string) {
   try {
     await deleteFolderRecursive(rootRef);
     console.log(
-      `Successfully deleted all files and folders under: ${rootPath}`
+      `Successfully deleted all files and folders under: ${rootPath}`,
     );
   } catch (error) {
     console.error(`Error deleting adventure images under ${rootPath}:`, error);
@@ -154,9 +154,7 @@ export const getAdventures = async (userId: string) => {
     adventures.push({
       id: doc.id,
       ...adventure,
-      messages: adventure.messages.map((m) => {
-        return { ...m, summarized: true };
-      }),
+      messages: adventure.messages,
     });
   });
 
@@ -179,7 +177,7 @@ export const uploadBase64Image = async (
   contentType: string,
   location: "messages" | "characters",
   id: string,
-  adventureId: string
+  adventureId: string,
 ) => {
   const auth = getAuth();
   const user = auth.currentUser;

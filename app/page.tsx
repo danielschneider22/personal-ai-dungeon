@@ -142,12 +142,20 @@ const RPGConversation: React.FC = () => {
     setMessages((prev) => [...prev, { sender: "assistant", text: "", id: -1 }]);
     setIsInputVisible(false);
 
-    const curatedMessages = myMessages
-      .filter((message) => !message.summarized)
-      .map((message) => ({
-        role: message.sender,
-        content: message.text,
+    let limitedMessages = myMessages.filter((message) => !message.summarized);
+    if (limitedMessages.length < 6) {
+      limitedMessages = myMessages.slice(-6).map((m) => ({
+        ...m,
+        text: m.summarized
+          ? `(TEXT ALREADY SUMMARIZED BUT HERE FOR CONTEXT OF STORY)${m.text}`
+          : m.text,
       }));
+    }
+
+    const curatedMessages = limitedMessages.map((message) => ({
+      role: message.sender,
+      content: message.text,
+    }));
 
     const json = {
       model: "@preset/open-content",
