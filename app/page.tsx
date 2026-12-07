@@ -24,7 +24,7 @@ const RPGConversation: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [adventureTitle, setAdventureTitle] = useState<string>("");
   const [aiInstructions, setAiInstructions] = useState<string>(
-    process.env.NEXT_PUBLIC_STORY_PROMPT_PC!
+    process.env.NEXT_PUBLIC_STORY_PROMPT_PC!,
   );
   const [plotEssentials, setPlotEssentials] = useState<string>("");
   const [adventures] = useState<string[]>([
@@ -37,7 +37,7 @@ const RPGConversation: React.FC = () => {
   const [summary, setSummary] = useState("");
   const [summaryList, setSummaryList] = useState<string[]>([]);
   const [summarizePrompt, setSummarizePrompt] = useState(
-    process.env.NEXT_PUBLIC_SUMMARIZE_PROMPT_PC
+    process.env.NEXT_PUBLIC_SUMMARIZE_PROMPT_PC,
   );
   const [adventureId, setAdventureId] = useState<string | null>(null);
 
@@ -72,7 +72,7 @@ const RPGConversation: React.FC = () => {
             messages,
             summary,
             isAdmin,
-            characters
+            characters,
           );
           imgDesc = aiReply.split("|||")[0];
           caption = aiReply.split("|||")[1];
@@ -83,12 +83,12 @@ const RPGConversation: React.FC = () => {
           "image/png",
           `messages`,
           String(currMessage.id),
-          adventureId!
+          adventureId!,
         );
 
         setMessages((prev) => {
           const msgToAddImg = prev.find(
-            (message) => message.id === currMessage.id
+            (message) => message.id === currMessage.id,
           );
           if (msgToAddImg) {
             msgToAddImg.image = imgUrl;
@@ -118,7 +118,7 @@ const RPGConversation: React.FC = () => {
   useEffect(() => {
     if (
       messages.filter(
-        (message) => message.sender === "user" && !message.summarized
+        (message) => message.sender === "user" && !message.summarized,
       ).length >= NUM_SUMMARIZE_MESSAGES &&
       !isLoading
     ) {
@@ -150,7 +150,7 @@ const RPGConversation: React.FC = () => {
       }));
 
     const json = {
-      model: "mistral-large-latest",
+      model: "@preset/open-content",
       messages: [
         {
           role: "system",
@@ -208,11 +208,11 @@ const RPGConversation: React.FC = () => {
       ],
     };
     try {
-      const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_MISTRAL_API_TOKEN}`,
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
         },
         body: JSON.stringify(json),
       });
@@ -238,7 +238,7 @@ const RPGConversation: React.FC = () => {
         content: message.text,
       }));
     const json = {
-      model: "mistral-large-latest",
+      model: "@preset/open-content",
       messages: [
         {
           role: "system",
@@ -265,7 +265,7 @@ const RPGConversation: React.FC = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_MISTRAL_API_TOKEN}`,
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
         },
         body: JSON.stringify(json),
       });
@@ -285,7 +285,7 @@ const RPGConversation: React.FC = () => {
         adventureId!,
         user!.uid,
         summaryList || [],
-        aiReply
+        aiReply,
       );
       setSummaryList([...(summaryList || []), aiReply]);
     } catch (error) {

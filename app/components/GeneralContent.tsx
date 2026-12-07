@@ -63,7 +63,7 @@ export const GeneralContent: React.FC<SettingsPanelProps> = ({
   const [adventureList, setAdventureList] = useState<Adventure[]>([]);
   const disallowChange =
     messages.filter(
-      (message) => message.sender === "user" && !message.summarized
+      (message) => message.sender === "user" && !message.summarized,
     ).length >= NUM_SUMMARIZE_MESSAGES && !!messages[messages.length - 1].text;
 
   const disabledFields = !adventureList.length || disallowChange;
@@ -92,7 +92,7 @@ export const GeneralContent: React.FC<SettingsPanelProps> = ({
 
   async function doMegaSummarize() {
     const json = {
-      model: "mistral-large-latest",
+      model: "@preset/open-content",
       messages: [
         {
           role: "system",
@@ -122,7 +122,7 @@ export const GeneralContent: React.FC<SettingsPanelProps> = ({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_MISTRAL_API_TOKEN}`,
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
         },
         body: JSON.stringify(json),
       });
@@ -135,7 +135,7 @@ export const GeneralContent: React.FC<SettingsPanelProps> = ({
         adventureId!,
         user!.uid,
         summaryList || [],
-        aiReply
+        aiReply,
       );
       setSummaryList([...(summaryList || []), aiReply]);
     } catch (error) {
@@ -144,7 +144,7 @@ export const GeneralContent: React.FC<SettingsPanelProps> = ({
   }
   async function doDeleteAdventure() {
     const userConfirmed = window.confirm(
-      "Are you sure you want to delete this adventure? This action cannot be undone!"
+      "Are you sure you want to delete this adventure? This action cannot be undone!",
     );
     if (userConfirmed) {
       await deleteAdventure(user.uid, adventureId!);
@@ -170,7 +170,7 @@ export const GeneralContent: React.FC<SettingsPanelProps> = ({
         objAdventure.summarizePrompt ||
           (isAdmin
             ? process.env.NEXT_PUBLIC_SUMMARIZE_PROMPT
-            : process.env.NEXT_PUBLIC_SUMMARIZE_PROMPT_PC)
+            : process.env.NEXT_PUBLIC_SUMMARIZE_PROMPT_PC),
       );
       setPlotEssentials(objAdventure.plotEssentials);
       setMessages(objAdventure.messages);

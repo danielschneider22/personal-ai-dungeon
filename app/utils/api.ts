@@ -2,7 +2,7 @@ import { Character, Message } from "../components/types";
 
 export async function getImage(
   prompt: string | string[],
-  isAdmin: boolean
+  isAdmin: boolean,
 ): Promise<string> {
   const myHeaders = new Headers();
   myHeaders.append("Content-Type", "application/json");
@@ -45,7 +45,7 @@ cropped, jpeg artifacts, low quality, lowres
 
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_CLOUDFLARE_URL}/sdapi/v1/txt2img`,
-    requestOptions
+    requestOptions,
   );
   const result = await response.json();
   return result.images[0];
@@ -55,7 +55,7 @@ export const getImageOfEvents = async (
   messages: Message[],
   summary: string,
   isAdmin: boolean,
-  characters?: Character[]
+  characters?: Character[],
 ) => {
   const curatedMessages = messages
     .filter((message) => !message.summarized)
@@ -64,7 +64,7 @@ export const getImageOfEvents = async (
       content: message.text,
     }));
   const json = {
-    model: "mistral-large-latest",
+    model: "@preset/open-content",
     messages: [
       {
         role: "system",
@@ -85,7 +85,7 @@ export const getImageOfEvents = async (
                       appearance: character.appearance,
                       sLevel: character.meterDesc,
                     };
-                  })
+                  }),
                 ),
             },
           ]
@@ -120,7 +120,7 @@ ${
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.NEXT_PUBLIC_MISTRAL_API_TOKEN}`,
+        Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
       },
       body: JSON.stringify(json),
     });

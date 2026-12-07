@@ -45,12 +45,12 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 "image/png",
                 `characters`,
                 String(character.name),
-                adventureId
+                adventureId,
               );
               return { ...character, image: imgUrl }; // Update character with fetched image
             }
             return character; // Return the character unchanged if it's the main character
-          })
+          }),
         );
 
         setCharacters(updatedCharacters); // Update state with all characters
@@ -62,7 +62,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
   async function handleGenerateCharacters(
     makeImages: boolean = false,
-    ignorePrev: boolean = false
+    ignorePrev: boolean = false,
   ) {
     const nonSummarizedMessages = messages
       .filter((message) => !message.summarized)
@@ -71,7 +71,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         content: message.text,
       }));
     const json = {
-      model: "mistral-large-latest",
+      model: "@preset/open-content",
       messages: [
         {
           role: "system",
@@ -103,7 +103,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         traits: character.traits.toString(),
                         goals: character.goals.toString(),
                       };
-                    })
+                    }),
                   ),
               },
             ]
@@ -124,7 +124,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_MISTRAL_API_TOKEN}`,
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
         },
         body: JSON.stringify(json),
       });
@@ -132,7 +132,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
       aiReply = data.choices[0].message.content;
 
       let newCharacters: Character[] = eval(
-        aiReply.replaceAll("json", "").replaceAll("`", "")
+        aiReply.replaceAll("json", "").replaceAll("`", ""),
       );
 
       if (makeImages) {
@@ -140,7 +140,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
       } else {
         newCharacters = newCharacters.map((character) => {
           const oldCharacter = characters.find(
-            (c) => c.name === character.name
+            (c) => c.name === character.name,
           );
           return {
             ...character,
@@ -154,7 +154,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
       console.log(error);
       try {
         const brokenJson = {
-          model: "mistral-large-latest",
+          model: "@preset/open-content",
           messages: [
             {
               role: "user",
@@ -168,7 +168,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.NEXT_PUBLIC_MISTRAL_API_TOKEN}`,
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
           },
           body: JSON.stringify(brokenJson),
         });
@@ -176,7 +176,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         const aiReply2 = data.choices[0].message.content;
 
         let newCharacters: Character[] = eval(
-          aiReply2.replaceAll("json", "").replaceAll("`", "")
+          aiReply2.replaceAll("json", "").replaceAll("`", ""),
         );
 
         if (makeImages) {
@@ -184,7 +184,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         } else {
           newCharacters = newCharacters.map((character) => {
             const oldCharacter = characters.find(
-              (c) => c.name === character.name
+              (c) => c.name === character.name,
             );
             return {
               ...character,
@@ -206,7 +206,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   useEffect(() => {
     if (
       messages.filter(
-        (message) => message.sender === "user" && !message.summarized
+        (message) => message.sender === "user" && !message.summarized,
       ).length >= NUM_SUMMARIZE_MESSAGES &&
       messages[messages.length - 1].text
     ) {
@@ -276,7 +276,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
           if (Array.isArray(currentLevel[arrayKey])) {
             // Create a new array with the specified element removed
             currentLevel[arrayKey] = currentLevel[arrayKey].filter(
-              (_: any, index: number) => index !== arrayIndex
+              (_: any, index: number) => index !== arrayIndex,
             );
           } else {
             console.warn(`${key.join(".")} is not an array`);
