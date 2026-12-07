@@ -120,7 +120,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
     let aiReply = "";
     try {
       setIsLoading(true);
-      const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -164,14 +164,17 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             },
           ],
         };
-        const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
+        const res = await fetch(
+          "https://openrouter.ai/api/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${process.env.NEXT_PUBLIC_OPEN_SEARCH_API_TOKEN}`,
+            },
+            body: JSON.stringify(brokenJson),
           },
-          body: JSON.stringify(brokenJson),
-        });
+        );
         const data = await res.json();
         const aiReply2 = data.choices[0].message.content;
 
