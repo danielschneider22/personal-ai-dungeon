@@ -2,8 +2,6 @@ import Image from "next/image";
 import { Message } from "./types";
 import { Ref } from "react";
 
-import noImage from "../assets/noImage.jpg";
-
 export function addPink(text: string) {
   return text.split("***LEWD***").map((part, index) => {
     if (index % 2 !== 0) {
@@ -18,7 +16,7 @@ export function addPink(text: string) {
 }
 interface MessageProps {
   message: Message;
-  showImages: boolean;
+  isImageLoading: boolean;
   isLoading: boolean;
   index: number;
   messages: Message[];
@@ -27,7 +25,7 @@ interface MessageProps {
 
 const MessageComponent: React.FC<MessageProps> = ({
   message,
-  showImages,
+  isImageLoading,
   isLoading,
   index,
   messages,
@@ -61,12 +59,10 @@ const MessageComponent: React.FC<MessageProps> = ({
             {formattedText}
           </p>
         )}
-        {message.image && showImages && (
+        {message.image && message.image !== "noImage" && !isImageLoading && (
           <div className="mt-2">
             <Image
-              src={`${
-                message.image === "noImage" ? noImage.src : message.image
-              }`}
+              src={message.image}
               alt={message.caption || "AI-generated image"}
               width={400}
               height={300}
@@ -79,10 +75,7 @@ const MessageComponent: React.FC<MessageProps> = ({
             )}
           </div>
         )}
-        {!message.image &&
-          message.text &&
-          message.sender === "assistant" &&
-          showImages && (
+        {isImageLoading && (
             <div
               className="mt-2 w-400 h-300 bg-gray-200 flex items-center justify-center relative rounded-lg"
               style={{ height: 400, width: 300 }}

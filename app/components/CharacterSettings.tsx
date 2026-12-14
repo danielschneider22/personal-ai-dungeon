@@ -15,7 +15,6 @@ interface SettingsPanelProps {
   characters: Character[];
   setCharacters: Dispatch<SetStateAction<Character[]>>;
   adventureId: string;
-  showImages: boolean;
 }
 
 const SettingsPanel: React.FC<SettingsPanelProps> = ({
@@ -24,7 +23,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   characters,
   setCharacters,
   adventureId,
-  showImages,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const { isAdmin } = useAdmin();
@@ -296,7 +294,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
     <ScrollArea className="h-full relative">
       <div className="flex flex-col justify-center w-full">
         <Button
-          onClick={() => handleGenerateCharacters(showImages)}
+          onClick={() => handleGenerateCharacters(false)}
           variant="outline"
           className="bg-gray-700 text-gray-100 hover:bg-gray-600 transition-all duration-300 ease-in-out mb-5"
           disabled={isLoading}
@@ -304,7 +302,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
           Regenerate Characters
         </Button>
         <Button
-          onClick={() => handleGenerateCharacters(showImages, true)}
+          onClick={() => handleGenerateCharacters(false, true)}
           variant="outline"
           className="bg-gray-700 text-gray-100 hover:bg-gray-600 transition-all duration-300 ease-in-out mb-5"
           disabled={isLoading}

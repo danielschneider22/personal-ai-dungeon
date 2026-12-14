@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import InputBox from "./components/InputBox";
 import MessageList from "./components/MessageList";
 import SettingsPanel from "./components/SettingsPanel";
@@ -33,7 +33,7 @@ const RPGConversation: React.FC = () => {
     "New Adventure 2",
   ]);
   const [isInputVisible, setIsInputVisible] = useState<boolean>(false);
-  const [showImages, setShowImages] = useState<boolean>(false);
+  const [imageLoadingId, setImageLoadingId] = useState<string | number | null>(null);
   const [summary, setSummary] = useState("");
   const [summaryList, setSummaryList] = useState<string[]>([]);
   const [summarizePrompt, setSummarizePrompt] = useState(
@@ -55,65 +55,6 @@ const RPGConversation: React.FC = () => {
     // Cleanup the listener on component unmount
     return () => unsubscribe();
   }, []);
-
-  useEffect(() => {
-    if (
-      messages.length &&
-      messages.slice(-1)[0].sender === "assistant" &&
-      !messages.slice(-1)[0].image &&
-      !isLoading
-    ) {
-      async function makeImage() {
-        const currMessage = messages.slice(-1)[0];
-        let caption = currMessage.caption;
-        let imgDesc = currMessage.imageDesc;
-        if (!caption || !imgDesc) {
-          const aiReply = await getImageOfEvents(
-            messages,
-            summary,
-            isAdmin,
-            characters,
-          );
-          imgDesc = aiReply.split("|||")[0];
-          caption = aiReply.split("|||")[1];
-        }
-        const imgStr = await getImage(imgDesc!, isAdmin);
-        const imgUrl = await uploadBase64Image(
-          imgStr,
-          "image/png",
-          `messages`,
-          String(currMessage.id),
-          adventureId!,
-        );
-
-        setMessages((prev) => {
-          const msgToAddImg = prev.find(
-            (message) => message.id === currMessage.id,
-          );
-          if (msgToAddImg) {
-            msgToAddImg.image = imgUrl;
-            msgToAddImg.caption = caption;
-            msgToAddImg.imageDesc = imgDesc;
-          }
-          return [...prev];
-        });
-      }
-
-      if (showImages) {
-        makeImage();
-      } else {
-        const id = messages.slice(-1)[0].id;
-        setMessages((prev) => {
-          const msgToAddImg = prev.find((message) => message.id === id);
-          if (msgToAddImg) {
-            msgToAddImg.image = "noImage";
-            msgToAddImg.caption = "No image";
-          }
-          return [...prev];
-        });
-      }
-    }
-  }, [messages, isLoading, showImages]);
 
   useEffect(() => {
     if (
@@ -318,11 +259,48 @@ const RPGConversation: React.FC = () => {
     setMessages((prev) => prev.slice(0, -2));
   };
 
-  const handleRedrawImage = () => {
-    setMessages([
-      ...messages.slice(0, messages.length - 1),
-      { ...messages[messages.length - 1], image: "" },
-    ]);
+  const handleGenerateImage = async () => {
+    const currMessage = messages[messages.length - 1];
+    if (
+      !currMessage ||
+      currMessage.sender !== "assistant" ||
+      !currMessage.text ||
+      isLoading ||
+      imageLoadingId !== null
+    ) {
+      return;
+    }
+    setImageLoadingId(currMessage.id);
+    try {
+      let caption = currMessage.caption;
+      let imgDesc = currMessage.imageDesc;
+      if (!caption || !imgDesc) {
+        ({ imageDesc: imgDesc, caption } = await getImageOfEvents(
+          messages,
+          summary,
+        ));
+      }
+      const imgStr = await getImage(imgDesc!, isAdmin);
+      const imgUrl = await uploadBase64Image(
+        imgStr,
+        "image/png",
+        `messages`,
+        String(currMessage.id),
+        adventureId!,
+      );
+
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === currMessage.id
+            ? { ...message, image: imgUrl, caption, imageDesc: imgDesc }
+            : message,
+        ),
+      );
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setImageLoadingId(null);
+    }
   };
 
   const toggleSettings = () => {
@@ -333,41 +311,29 @@ const RPGConversation: React.FC = () => {
     setIsInputVisible(!isInputVisible);
   };
 
-  const toggleImages = () => {
-    setShowImages(!showImages);
-  };
-
   return (
     <>
       {user && (
         <div className="flex flex-col h-screen bg-gray-900 text-gray-100 font-serif relative">
           <div className="fixed top-2 right-2 z-50 flex items-center space-x-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleImages}
-              className="rounded-full p-1 hover:bg-gray-700"
-            >
-              {showImages ? (
-                <Eye className="h-6 w-6" />
-              ) : (
-                <EyeOff className="h-6 w-6" />
-              )}
-            </Button>
+            <span
+              className={`h-3 w-3 rounded-full ${
+                isAdmin ? "bg-green-500" : "bg-red-500"
+              }`}
+              title={isAdmin ? "Admin mode" : "Not admin mode"}
+            />
             <Button
               variant="ghost"
               size="icon"
               onClick={toggleSettings}
-              className={`rounded-full p-1 hover:bg-gray-700 ${
-                isAdmin ? "text-green-500" : "text-white"
-              }`}
+              className="rounded-full p-1 hover:bg-gray-700 text-white"
             >
               <Settings className="h-6 w-6" />
             </Button>
           </div>
           <MessageList
             messages={messages}
-            showImages={showImages}
+            imageLoadingId={imageLoadingId}
             isLoading={isLoading}
           />
           <InputBox
@@ -377,11 +343,10 @@ const RPGConversation: React.FC = () => {
             handleContinue={handleContinue}
             handleRetry={handleRetry}
             handleUndo={handleUndo}
-            handleRedrawImage={handleRedrawImage}
+            handleRedrawImage={handleGenerateImage}
             messages={messages}
           />
           <SettingsPanel
-            showImages={showImages}
             isSettingsOpen={isSettingsOpen}
             toggleSettings={toggleSettings}
             adventureTitle={adventureTitle}

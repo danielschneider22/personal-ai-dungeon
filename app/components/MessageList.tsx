@@ -5,25 +5,23 @@ import { Message } from "./types";
 
 interface MessageListProps {
   messages: Message[];
-  showImages: boolean;
+  imageLoadingId: string | number | null;
   isLoading: boolean;
 }
 
 const MessageList: React.FC<MessageListProps> = ({
   messages,
-  showImages,
+  imageLoadingId,
   isLoading,
 }) => {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
   const [prevMessageCount, setPrevMessageCount] = useState(messages.length);
   const prevIsLoading = useRef(isLoading);
-  const prevShowImages = useRef(showImages);
 
   useEffect(() => {
     if (
       (messages.length !== prevMessageCount ||
-        prevShowImages.current !== showImages ||
         (isLoading === false && prevIsLoading.current === true)) &&
       scrollAreaRef.current &&
       lastMessageRef.current
@@ -33,15 +31,11 @@ const MessageList: React.FC<MessageListProps> = ({
         lastMessageRef.current.offsetTop;
     }
     setPrevMessageCount(messages.length);
-  }, [messages, isLoading, showImages]);
+  }, [messages, isLoading]);
 
   useEffect(() => {
     prevIsLoading.current = isLoading;
   }, [isLoading]);
-
-  useEffect(() => {
-    prevShowImages.current = showImages;
-  }, [showImages]);
 
   return (
     <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
@@ -50,7 +44,7 @@ const MessageList: React.FC<MessageListProps> = ({
           <MessageComponent
             key={message.id}
             message={message}
-            showImages={showImages}
+            isImageLoading={imageLoadingId === message.id}
             isLoading={isLoading}
             index={index}
             messages={messages}

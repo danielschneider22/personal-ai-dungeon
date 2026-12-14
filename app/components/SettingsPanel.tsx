@@ -31,7 +31,6 @@ interface SettingsPanelProps {
   setAdventureId: any;
   summarizePrompt: string;
   setSummarizePrompt: any;
-  showImages: boolean;
   summaryList: string[];
   setSummaryList: any;
 }
@@ -58,7 +57,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   setAdventureId,
   summarizePrompt,
   setSummarizePrompt,
-  showImages,
 }) => {
   const compiledAdventure = useMemo(() => {
     return {
@@ -142,7 +140,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
               messages={messages}
               summary={summary}
               adventureId={adventureId!}
-              showImages={showImages}
             />
           </TabsContent>
           <TabsContent
